@@ -7,9 +7,6 @@ metadata:
     app.kubernetes.io/name: k8s-monitoring
     app.kubernetes.io/component: applicationset
 spec:
-  # Application renames must leave the existing monitoring workloads running.
-  syncPolicy:
-    preserveResourcesOnDeletion: true
   generators:
     - clusters:
         selector:
