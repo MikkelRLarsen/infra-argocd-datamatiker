@@ -33,6 +33,12 @@ spec:
       # Preserve only the local Infisical Helm overrides set by bootstrap.
       ignoreDifferences:
         - group: argoproj.io
+          kind: ApplicationSet
+          name: infisical
+          namespace: argocd
+          jsonPointers:
+            - /spec/template/spec/source/helm/parameters
+        - group: argoproj.io
           kind: Application
           name: infisical
           namespace: argocd

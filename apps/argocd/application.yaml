@@ -1,54 +1,60 @@
-# Self-managed Argo CD.
-#
-# bootstrap/install.sh installs charts/argocd with Helm (release "argocd"); this
-# Application renders the same chart with the same release name, so it ADOPTS
-# that install instead of deploying a second Argo CD. From then on, changes to
-# charts/argocd are rolled out by Argo CD itself.
 apiVersion: argoproj.io/v1alpha1
-kind: Application
+kind: ApplicationSet
 metadata:
   name: argocd
   namespace: argocd
   labels:
     app.kubernetes.io/name: argocd
-    app.kubernetes.io/component: application
-    app.kubernetes.io/managed-by: argocd
-    environment: non-prod
-    type: application
-  annotations:
-    # Diff via server-side apply dry-run, so CRD defaults stamped on live objects
-    # don't show up as a permanent OutOfSync.
-    argocd.argoproj.io/compare-options: ServerSideDiff=true
-  # NO resources-finalizer: deleting this Application must never cascade-delete
-  # Argo CD itself.
+    app.kubernetes.io/component: applicationset
 spec:
-  project: default
-  source:
-    repoURL: https://github.com/MikkelRLarsen/infra-argocd-datamatiker.git
-    targetRevision: main
-    path: charts/argocd
-    helm:
-      # Must match the release name used by bootstrap/install.sh. Argo CD would
-      # otherwise default it to the Application name.
-      releaseName: argocd
-      valueFiles:
-        - values.yaml
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: argocd
   syncPolicy:
-    # Auto-apply changes and revert manual edits, but NEVER prune — a bad commit
-    # must not be able to delete parts of Argo CD.
-    automated:
-      prune: false
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
-      # Argo CD's CRDs are too large for client-side apply.
-      - ServerSideApply=true
-    retry:
-      limit: 5
-      backoff:
-        duration: 5s
-        factor: 2
-        maxDuration: 3m
+    preserveResourcesOnDeletion: true
+  generators:
+    - clusters:
+        selector:
+          matchLabels:
+            environment: non-prod
+            cluster-type: management
+        values:
+          env: non-prod
+          appName: argocd
+          namespace: argocd
+  template:
+    metadata:
+      name: '{{values.appName}}'
+      namespace: argocd
+      labels:
+        app.kubernetes.io/name: argocd
+        app.kubernetes.io/component: application
+        app.kubernetes.io/managed-by: argocd
+        environment: '{{values.env}}'
+        type: application
+      annotations:
+        argocd.argoproj.io/compare-options: ServerSideDiff=true
+    spec:
+      # Keep self-management independent of the platform project it creates.
+      project: default
+      source:
+        repoURL: https://github.com/MikkelRLarsen/infra-argocd-datamatiker.git
+        targetRevision: main
+        path: charts/argocd
+        helm:
+          releaseName: argocd
+          valueFiles:
+            - values.yaml
+      destination:
+        server: '{{server}}'
+        namespace: '{{values.namespace}}'
+      syncPolicy:
+        automated:
+          prune: false
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m

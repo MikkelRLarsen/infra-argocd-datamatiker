@@ -49,10 +49,10 @@ helm upgrade --install argocd "$ARGOCD_CHART" \
   --wait
 
 echo "==> Configuring Infisical for this minikube cluster"
-# Argo CD deploys the chart's Secret and ingress; bootstrap only supplies local values.
+# Bootstrap supplies local Helm values through Infisical's ApplicationSet template.
 # The pod annotation ensures a hostname change also restarts Infisical.
 kubectl patch --local -f "$REPO_ROOT/apps/infisical/application.yaml" --type=merge \
-  -p "{\"spec\":{\"source\":{\"helm\":{\"parameters\":[{\"name\":\"local.host\",\"value\":\"$INFISICAL_HOST\"},{\"name\":\"infisical-standalone.infisical.podAnnotations.local-site-url\",\"value\":\"$INFISICAL_SITE_URL\"}]}}}}" \
+  -p "{\"spec\":{\"template\":{\"spec\":{\"source\":{\"helm\":{\"parameters\":[{\"name\":\"local.host\",\"value\":\"$INFISICAL_HOST\"},{\"name\":\"infisical-standalone.infisical.podAnnotations.local-site-url\",\"value\":\"$INFISICAL_SITE_URL\"}]}}}}}}" \
   -o yaml | kubectl apply -f -
 
 echo "==> Applying root ApplicationSet"
