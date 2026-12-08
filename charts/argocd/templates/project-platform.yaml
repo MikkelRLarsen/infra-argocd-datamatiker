@@ -8,7 +8,7 @@ spec:
   sourceRepos:
     - https://github.com/MikkelRLarsen/infra-argocd-datamatiker.git
   destinations:
-    - namespace: k8s-monitoring
+    - namespace: '*'
       server: '*'
   # The monitoring chart installs cluster-scoped RBAC and operator CRDs.
   clusterResourceWhitelist:
