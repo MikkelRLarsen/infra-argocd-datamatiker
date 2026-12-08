@@ -19,7 +19,7 @@ spec:
           namespace: k8s-monitoring
   template:
     metadata:
-      name: "{{values.appName}}"
+      name: "k8s-monitoring-{{values.env}}"
       namespace: argocd
       labels:
         app.kubernetes.io/name: k8s-monitoring
