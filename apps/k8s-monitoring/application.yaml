@@ -1,43 +1,57 @@
 apiVersion: argoproj.io/v1alpha1
-kind: Application
+kind: ApplicationSet
 metadata:
   name: k8s-monitoring
   namespace: argocd
   labels:
     app.kubernetes.io/name: k8s-monitoring
-    app.kubernetes.io/component: application
-    app.kubernetes.io/managed-by: argocd
-    environment: non-prod
-    type: application
-  annotations:
-    argocd.argoproj.io/compare-options: ServerSideDiff=true
-  finalizers:
-    - resources-finalizer.argocd.argoproj.io
+    app.kubernetes.io/component: applicationset
 spec:
-  # This repository uses the default project; no platform AppProject is defined.
-  project: default
-  source:
-    repoURL: https://github.com/MikkelRLarsen/infra-argocd-datamatiker.git
-    targetRevision: main
-    path: charts/k8s-monitoring
-    helm:
-      # Pin the release name for predictable resource names.
-      releaseName: k8s-monitoring
-      valueFiles:
-        - values.yaml
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: k8s-monitoring
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
-      - ServerSideApply=true
-    retry:
-      limit: 5
-      backoff:
-        duration: 5s
-        factor: 2
-        maxDuration: 3m
+  generators:
+    - clusters:
+        selector:
+          matchLabels:
+            environment: non-prod
+            cluster-type: management
+        values:
+          env: non-prod
+          namespace: k8s-monitoring
+  template:
+    metadata:
+      name: "k8s-monitoring-{{values.env}}"
+      namespace: argocd
+      labels:
+        app.kubernetes.io/name: k8s-monitoring
+        app.kubernetes.io/component: application
+        app.kubernetes.io/managed-by: argocd
+        environment: "{{values.env}}"
+      annotations:
+        argocd.argoproj.io/compare-options: ServerSideDiff=true
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: platform
+      source:
+        repoURL: https://github.com/MikkelRLarsen/infra-argocd-datamatiker.git
+        targetRevision: main
+        path: "charts/k8s-monitoring"
+        helm:
+          releaseName: k8s-monitoring
+          valueFiles:
+            - values.yaml
+      destination:
+        server: "{{server}}"
+        namespace: "{{values.namespace}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+        retry:
+          limit: 3
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m

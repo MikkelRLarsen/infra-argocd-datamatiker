@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: {{ .Release.Namespace }}
+spec:
+  description: Monitoring deployments on management clusters.
+  sourceRepos:
+    - https://github.com/MikkelRLarsen/infra-argocd-datamatiker.git
+  destinations:
+    - namespace: k8s-monitoring
+      server: '*'
+  # The monitoring chart installs cluster-scoped RBAC and operator CRDs.
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'

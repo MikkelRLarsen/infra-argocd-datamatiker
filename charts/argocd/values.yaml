@@ -4,6 +4,18 @@
 # All values are nested under the `argo-cd:` subchart key (see Chart.yaml dependency).
 argo-cd:
   configs:
+    # Explicit local registration lets ApplicationSets select this cluster by label.
+    # Bootstrap and Argo CD both install this chart; no manual registration is needed.
+    clusterCredentials:
+      non-prod:
+        server: https://kubernetes.default.svc
+        labels:
+          environment: non-prod
+          cluster-type: management
+        # Local-cluster access uses Argo CD's in-cluster ServiceAccount credentials.
+        config:
+          tlsClientConfig:
+            insecure: false
     params:
       # Serve the UI over plain HTTP so port-forwarding works without TLS warnings.
       server.insecure: true
