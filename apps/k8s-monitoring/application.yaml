@@ -31,8 +31,8 @@ spec:
         environment: "{{values.env}}"
       annotations:
         argocd.argoproj.io/compare-options: ServerSideDiff=true
-#      finalizers:
-#        - resources-finalizer.argocd.argoproj.io
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
     spec:
       project: platform
       source:
