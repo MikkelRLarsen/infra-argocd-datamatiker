@@ -8,8 +8,8 @@ metadata:
     app.kubernetes.io/component: applicationset
 spec:
   # Application renames must leave the existing monitoring workloads running.
-  syncPolicy:
-    preserveResourcesOnDeletion: true
+#  syncPolicy:
+#    preserveResourcesOnDeletion: true
   generators:
     - clusters:
         selector:
@@ -31,6 +31,8 @@ spec:
         environment: "{{values.env}}"
       annotations:
         argocd.argoproj.io/compare-options: ServerSideDiff=true
+#      finalizers:
+#        - resources-finalizer.argocd.argoproj.io
     spec:
       project: platform
       source:
