@@ -18,7 +18,7 @@ spec:
             cluster-type: management
         values:
           env: non-prod
-          appName: k8s-monitoring-non-prod
+          appName: k8s-monitoring-non-prod-v2
           namespace: k8s-monitoring
   template:
     metadata:
