@@ -11,8 +11,6 @@ metadata:
     type: application
   annotations:
     argocd.argoproj.io/compare-options: ServerSideDiff=true
-  finalizers:
-    - resources-finalizer.argocd.argoproj.io
 spec:
   # This repository uses the default project; no platform AppProject is defined.
   project: default
