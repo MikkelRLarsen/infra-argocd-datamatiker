@@ -547,9 +547,6 @@ k8s-monitoring:
           k8s.grafana.com/logs.job: integrations/alloys
   alloy-operator:
     deploy: true
-    # Argo CD does not run the Helm pre-delete hook that removes this finalizer.
-#    waitForAlloyRemoval:
-#      enabled: false
 # Must match the Loki and Thanos ingress users; passwords stay in Infisical.
 externalSecret:
   enabled: true
