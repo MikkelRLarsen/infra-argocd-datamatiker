@@ -8,14 +8,14 @@ metadata:
     app.kubernetes.io/component: applicationset
 spec:
   generators:
-  - clusters:
-      selector:
-        matchLabels:
-          environment: non-prod
-          cluster-type: management
-      values:
-        env: non-prod
-        namespace: grafana-alloy
+#  - clusters:
+#      selector:
+#        matchLabels:
+#          environment: non-prod
+#          cluster-type: management
+#      values:
+#        env: non-prod
+#        namespace: grafana-alloy
   template:
     metadata:
       name: "grafana-alloy-{{values.env}}"
