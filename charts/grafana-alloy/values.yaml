@@ -90,7 +90,7 @@ resources:
 # management cluster exists). Confirm it before reading a scrape failure as a config
 # problem.
 metrics:
-  enabled: true
+  enabled: false
 
   remoteWrite:
     # The Prometheus Service in this same cluster — no ingress, no TLS, no credential.
