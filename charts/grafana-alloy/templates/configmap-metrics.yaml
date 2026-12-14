@@ -1,0 +1,70 @@
+{{- /*
+Metrics collection for statically-addressed hosts OUTSIDE every cluster, generated
+from values.
+
+Scope is deliberately narrow: the MariaDB estate and its front-ends, nothing else.
+This cluster's own Kubernetes metrics are still scraped by Prometheus itself using the
+upstream chart's default jobs — that is untouched, and this agent does not duplicate
+it.
+
+Why an agent at all, when Prometheus could scrape these hosts directly through its own
+scrapeConfigs: the `cluster` label. Prometheus cannot label its own locally-scraped
+series (global.external_labels applies to federation, remote-write and alerting, never
+to local storage), so a hub-scraped MariaDB series would arrive with no `cluster` label
+at all — indistinguishable from this cluster's own metrics. Routing them through
+remote_write lets one external label mark the whole tier.
+
+`cluster = infra-shared`, not this cluster's name: the MariaDB estate is shared by
+every environment and lives in neither management cluster. Labelling it with whichever
+hub happened to scrape it would be wrong, and would pull database hosts into
+per-cluster Kubernetes dashboards.
+*/ -}}
+{{- if .Values.metrics.enabled }}
+{{- $m := .Values.metrics }}
+{{- if not $m.remoteWrite.url }}{{ fail "metrics.remoteWrite.url is required" }}{{ end }}
+{{- if not $m.externalTargets.jobs }}{{ fail "metrics.enabled is true but metrics.externalTargets.jobs is empty — the agent would scrape nothing" }}{{ end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "grafana-alloy.metricsFullname" . }}-config
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "grafana-alloy.metricsLabels" . | nindent 4 }}
+data:
+  config.alloy: |
+    // ============================================================
+    // SINK — the Prometheus in this same cluster
+    // ============================================================
+    // In-cluster Service, so no ingress, no TLS, no credential and no source-CIDR
+    // allowlist — none of the spoke plumbing applies. Note the path: /api/v1/write,
+    // and it only answers because charts/prometheus sets
+    // web.enable-remote-write-receiver. Without that flag every POST 404s.
+    prometheus.remote_write "external" {
+      external_labels = {
+        cluster = {{ $m.externalTargets.clusterLabel | quote }},
+      }
+
+      endpoint {
+        url = {{ $m.remoteWrite.url | quote }}
+      }
+    }
+
+    // ============================================================
+    // Static targets — routable, non-Kubernetes hosts
+    // ============================================================
+    // No discovery and no RBAC needed: these are fixed IPs, so the agent never talks
+    // to the API server. That is why this chart's ClusterRole is unchanged.
+    {{- range $m.externalTargets.jobs }}
+
+    prometheus.scrape {{ .name | replace "-" "_" | quote }} {
+      targets = [
+        {{- range .targets }}
+        {"__address__" = {{ . | quote }}},
+        {{- end }}
+      ]
+      forward_to      = [prometheus.remote_write.external.receiver]
+      job_name        = {{ .name | quote }}
+      scrape_interval = {{ $m.externalTargets.scrapeInterval | quote }}
+    }
+    {{- end }}
+{{- end }}

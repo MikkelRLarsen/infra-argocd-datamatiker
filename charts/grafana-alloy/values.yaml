@@ -1,0 +1,50 @@
+image:
+  repository: grafana/alloy
+  tag: v1.17.1
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  name: ""
+
+rbac:
+  create: true
+
+cluster: mgmt-prod
+
+loki:
+  url: http://loki.loki:3100/loki/api/v1/push
+  maxBackoffRetries: 20
+  wal:
+    enabled: true
+    maxSegmentAge: "4h"
+
+tolerations:
+  - operator: Exists
+
+extraVolumes: []
+extraVolumeMounts: []
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+metrics:
+  enabled: true
+
+  remoteWrite:
+    url: https://thanos-receive.192.168.49.2.nip.io/api/v1/receive
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
