@@ -553,10 +553,10 @@ externalSecret:
   enabled: true
   refreshInterval: 5m
   items:
-    loki:
-      secretName: alloy-loki-auth
-      clusterSecretStore: infisical-loki-dev
-      username: workload-dev
+#    loki:
+#      secretName: alloy-loki-auth
+#      clusterSecretStore: infisical-loki-dev
+#      username: workload-dev
 
     thanos:
       secretName: alloy-thanos-auth
