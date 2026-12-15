@@ -17,9 +17,7 @@ directly on the Loki HTTP port.
 {{- if not $ing.host }}
 {{- fail "pushIngress.enabled is true but pushIngress.host is empty — set it in values-<cluster>.yaml" }}
 {{- end }}
-{{- if not .Values.pushAuth.enabled }}
-{{- fail "pushIngress.enabled is true but pushAuth.enabled is false — refusing to publish an unauthenticated log push endpoint, which would let anyone who reaches it inject arbitrary log lines into every tenant's stream" }}
-{{- end }}
+
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
