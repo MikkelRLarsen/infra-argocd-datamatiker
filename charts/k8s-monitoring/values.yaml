@@ -28,8 +28,8 @@ k8s-monitoring:
         passwordKey: password
       secret:
         create: false
-        # name: alloy-loki-auth
-        name: alloy-remote-write-auth
+        name: alloy-loki-auth
+#        name: alloy-remote-write-auth
         namespace: k8s-monitoring
       tls:
         insecureSkipVerify: true
@@ -553,10 +553,10 @@ externalSecret:
   enabled: true
   refreshInterval: 5m
   items:
-#    loki:
-#      secretName: alloy-loki-auth
-#      clusterSecretStore: infisical-loki-dev
-#      username: workload-dev
+    loki:
+      secretName: alloy-loki-auth
+      clusterSecretStore: infisical-loki-dev
+      username: workload-dev
 
     thanos:
       secretName: alloy-thanos-auth
@@ -564,7 +564,7 @@ externalSecret:
       username: workload-dev
 
 externalSecretTest:
-  enabled: true
+  enabled: false
   clusterSecretStore: infisical-loki-dev
   refreshInterval: 10m
   username: workload-dev
