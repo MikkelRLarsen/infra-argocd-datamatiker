@@ -147,6 +147,7 @@ datasourceAuth:
 
 pushAuthTest:
   enabled: true
+  clusterSecretStore: infisical-loki-dev
   refreshInterval: 5m
   spokes:
     - username: workload-dev
