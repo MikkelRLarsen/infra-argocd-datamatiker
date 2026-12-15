@@ -144,3 +144,10 @@ datasourceAuth:
   refreshInterval: 5m
   spokes:
     - username: grafana-dev
+
+pushAuthTest:
+  enabled: true
+  refreshInterval: 5m
+  spokes:
+    - username: workload-dev
+      htpasswdKey: workload_dev_rw_htpasswd
