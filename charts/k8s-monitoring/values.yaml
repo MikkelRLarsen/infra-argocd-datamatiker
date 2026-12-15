@@ -562,10 +562,3 @@ externalSecret:
       secretName: alloy-thanos-auth
       clusterSecretStore: infisical-thanos-dev
       username: workload-dev
-
-externalSecretTest:
-  enabled: false
-  clusterSecretStore: infisical-loki-dev
-  refreshInterval: 10m
-  username: workload-dev
-  passwordKey: workload_dev_rw_password
