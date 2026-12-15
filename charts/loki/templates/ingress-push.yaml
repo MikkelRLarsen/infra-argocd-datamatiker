@@ -30,7 +30,7 @@ metadata:
     app.kubernetes.io/component: push-ingress
   annotations:
     nginx.ingress.kubernetes.io/auth-type: basic
-    nginx.ingress.kubernetes.io/auth-secret: loki-push-auth-test
+    nginx.ingress.kubernetes.io/auth-secret: loki-push-auth
     nginx.ingress.kubernetes.io/auth-realm: "loki push"
     {{- with $ing.sourceRange }}
     nginx.ingress.kubernetes.io/whitelist-source-range: {{ . | quote }}
