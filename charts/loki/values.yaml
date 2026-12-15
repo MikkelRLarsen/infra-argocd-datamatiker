@@ -132,7 +132,7 @@ datasourceIngress:
   sourceRange: ""
 
 pushAuth:
-  enabled: true
+  enabled: false
   clusterSecretStore: infisical-loki-dev
   refreshInterval: 5m
   spokes:
