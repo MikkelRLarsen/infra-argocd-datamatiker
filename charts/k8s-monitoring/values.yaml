@@ -40,6 +40,14 @@ k8s-monitoring:
   clusterMetrics:
     enabled: true
     collector: alloy-metrics
+    apiServer:
+      enabled: true
+    kubeControllerManager:
+      enabled: true
+    kubeScheduler:
+      enabled: true
+    kubeProxy:
+      enabled: true
 
     # Upstream allow-lists are tuned for Grafana Cloud's bundled dashboards and drop
     # metrics we query, so they are disabled everywhere. See README.md.
